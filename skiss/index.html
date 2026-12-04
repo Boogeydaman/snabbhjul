@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snabbhjul – skiss</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; gap: 40px; align-items: center; justify-content: center;
+    background: #14161c; color: #e8eaf0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    flex-wrap: wrap; padding: 24px;
+  }
+  .info { max-width: 320px; line-height: 1.5; }
+  .info h1 { font-size: 22px; margin: 0 0 12px; }
+  .info ol { padding-left: 20px; color: #b7bccb; }
+  .info b { color: #fff; }
+
+  .phone {
+    position: relative; width: 360px; height: 740px; border-radius: 44px; overflow: hidden;
+    background: linear-gradient(160deg, #3b4a7a 0%, #1f2540 55%, #121522 100%);
+    box-shadow: 0 0 0 10px #050608, 0 30px 80px rgba(0,0,0,.6);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .statusbar { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .8; }
+  .homegrid {
+    position: absolute; top: 90px; left: 28px; right: 28px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px 0;
+    transition: filter .2s, opacity .2s;
+  }
+  .homegrid div { width: 56px; height: 56px; border-radius: 16px; background: rgba(255,255,255,.12); justify-self: center; }
+  .phone.open .homegrid { filter: blur(6px); opacity: .5; }
+
+  /* Fliken i hörnet */
+  .handle {
+    position: absolute; top: 70px; left: 0; width: 22px; height: 86px; border-radius: 0 14px 14px 0;
+    background: rgba(255,255,255,.22); backdrop-filter: blur(6px); cursor: grab;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .handle::after { content: ""; width: 4px; height: 36px; border-radius: 2px; background: rgba(255,255,255,.8); }
+  .handle.pulse { animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(140,170,255,.0);} 50% { box-shadow: 0 0 18px 4px rgba(140,170,255,.55);} }
+
+  .dim { position: absolute; inset: 0; background: rgba(5,7,15,.45); opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .phone.open .dim { opacity: 1; }
+
+  .wheel { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+  .center {
+    position: absolute; width: 92px; height: 92px; left: -46px; top: -46px; border-radius: 50%;
+    background: rgba(20,24,40,.85); border: 2px solid rgba(255,255,255,.18);
+    display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; padding: 6px;
+    transform: scale(0); transition: transform .18s cubic-bezier(.2,1.4,.4,1);
+  }
+  .phone.open .center { transform: scale(1); }
+  .item {
+    position: absolute; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%;
+    background: rgba(35,40,64,.92); border: 2px solid rgba(255,255,255,.15);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 24px;
+    transform: translate(0,0) scale(.2); opacity: 0;
+    transition: transform .2s cubic-bezier(.2,1.3,.4,1), opacity .15s, background .1s, border-color .1s;
+  }
+  .item small { font-size: 9px; margin-top: 1px; opacity: .85; }
+  .item.sub { width: 48px; height: 48px; margin: -24px 0 0 -24px; font-size: 19px; background: rgba(50,58,96,.95); }
+  .item.active { background: #5b7cff; border-color: #fff; }
+  .item.sub.active { background: #ff8a3d; border-color: #fff; }
+
+  .toast {
+    position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%) translateY(30px); opacity: 0;
+    background: #fff; color: #111; padding: 12px 18px; border-radius: 14px; font-weight: 600; font-size: 14px;
+    transition: all .25s; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .hint { position: absolute; top: 76px; left: 30px; font-size: 12px; opacity: .85; transition: opacity .2s; }
+  .phone.open .hint, .phone.used .hint { opacity: 0; }
+</style>
+</head>
+<body>
+
+<div class="info">
+  <h1>Snabbhjul – skiss</h1>
+  <ol>
+    <li>Tryck på <b>fliken</b> uppe till vänster i telefonen och <b>håll kvar</b>.</li>
+    <li>Dra mot en app – hjulet markerar den.</li>
+    <li>Dra <b>vidare utåt</b> så fäller appen ut sina genvägar (t.ex. Klocka → Alarm).</li>
+    <li><b>Släpp</b> för att öppna. Släpp i mitten = avbryt.</li>
+  </ol>
+  <p style="color:#8a90a3;font-size:13px">Fungerar med mus eller finger.</p>
+</div>
+
+<div class="phone" id="phone">
+  <div class="statusbar">09:41</div>
+  <div class="homegrid">
+    <div></div><div></div><div></div><div></div>
+    <div></div><div></div><div></div><div></div>
+    <div></div><div></div><div></div><div></div>
+    <div></div><div></div><div></div><div></div>
+  </div>
+  <div class="dim"></div>
+  <div class="hint">← dra härifrån</div>
+  <div class="wheel" id="wheel"><div class="center" id="center">Dra mot en app</div></div>
+  <div class="handle pulse" id="handle"></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const APPS = [
+  { name: "Klocka", icon: "⏰", subs: [["Alarm","🔔"],["Timer","⏲️"],["Stoppur","⏱️"],["Världsur","🌍"]] },
+  { name: "Kamera", icon: "📷", subs: [["Foto","📸"],["Video","🎥"],["Selfie","🤳"]] },
+  { name: "Meddelanden", icon: "💬", subs: [["Nytt","✏️"],["Mamma","👩"],["Jobbet","💼"]] },
+  { name: "Karta", icon: "🗺️", subs: [["Hem","🏠"],["Jobb","🏢"],["Sök","🔍"]] },
+  { name: "Musik", icon: "🎵", subs: [["Spela","▶️"],["Senaste","🕘"],["Gillade","❤️"]] },
+  { name: "Inställn.", icon: "⚙️", subs: [["Wi‑Fi","📶"],["Bluetooth","🔵"],["Ljusstyrka","🔆"]] },
+];
+const CX = 180, CY = 340;          // hjulets mitt i telefonen
+const R1 = 98, R2 = 158;           // radie för appar / genvägar
+const DEAD = 46, SUB_START = 130;  // dödzon i mitten / när genvägar väljs
+const SUB_SPREAD = 30;             // grader mellan genvägar
+
+const phone = document.getElementById("phone");
+const wheel = document.getElementById("wheel");
+const center = document.getElementById("center");
+const handle = document.getElementById("handle");
+const toast = document.getElementById("toast");
+wheel.style.left = CX + "px"; wheel.style.top = CY + "px";
+
+const appAngle = i => -90 + i * (360 / APPS.length);
+const rad = d => d * Math.PI / 180;
+const angDiff = (a, b) => { let d = ((a - b) % 360 + 540) % 360 - 180; return d; };
+
+const appEls = APPS.map((a, i) => {
+  const el = document.createElement("div");
+  el.className = "item";
+  el.innerHTML = `${a.icon}<small>${a.name}</small>`;
+  wheel.appendChild(el);
+  return el;
+});
+let subEls = [];
+
+let dragging = false, activeApp = -1, activeSub = -1, subsFor = -1;
+
+function placeApps(show) {
+  appEls.forEach((el, i) => {
+    const a = rad(appAngle(i));
+    el.style.transitionDelay = show ? (i * 18) + "ms" : "0ms";
+    el.style.opacity = show ? 1 : 0;
+    el.style.transform = show
+      ? `translate(${Math.cos(a) * R1}px, ${Math.sin(a) * R1}px) scale(${i === activeApp ? 1.15 : 1})`
+      : "translate(0,0) scale(.2)";
+  });
+}
+function subAngle(appIdx, k, n) { return appAngle(appIdx) + (k - (n - 1) / 2) * SUB_SPREAD; }
+
+function showSubs(appIdx) {
+  if (subsFor === appIdx) return;
+  subEls.forEach(el => el.remove()); subEls = [];
+  subsFor = appIdx;
+  if (appIdx < 0) return;
+  const subs = APPS[appIdx].subs;
+  const base = rad(appAngle(appIdx));
+  subs.forEach(([name, icon], k) => {
+    const el = document.createElement("div");
+    el.className = "item sub";
+    el.innerHTML = `${icon}<small>${name}</small>`;
+    el.style.transform = `translate(${Math.cos(base) * R1}px, ${Math.sin(base) * R1}px) scale(.3)`;
+    wheel.appendChild(el);
+    subEls.push(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const a = rad(subAngle(appIdx, k, subs.length));
+      el.style.opacity = 1;
+      el.style.transitionDelay = (k * 25) + "ms";
+      el.style.transform = `translate(${Math.cos(a) * R2}px, ${Math.sin(a) * R2}px) scale(1)`;
+    }));
+  });
+}
+
+function buzz() { if (navigator.vibrate) navigator.vibrate(8); }
+
+function update(px, py) {
+  const dx = px - CX, dy = py - CY;
+  const dist = Math.hypot(dx, dy);
+  const ang = Math.atan2(dy, dx) * 180 / Math.PI;
+  let newApp = activeApp, newSub = -1;
+
+  if (dist < DEAD) { newApp = -1; }
+  else if (dist < SUB_START || activeApp < 0) {
+    let best = 0, bd = 999;
+    APPS.forEach((_, i) => { const d = Math.abs(angDiff(ang, appAngle(i))); if (d < bd) { bd = d; best = i; } });
+    newApp = best;
+  } else {
+    // ute i genvägsringen: välj närmaste genväg till den aktiva appen
+    const n = APPS[activeApp].subs.length;
+    let best = -1, bd = 999;
+    for (let k = 0; k < n; k++) { const d = Math.abs(angDiff(ang, subAngle(activeApp, k, n))); if (d < bd) { bd = d; best = k; } }
+    if (bd < SUB_SPREAD) newSub = best;
+    else { // drog långt åt fel håll -> byt app
+      let b2 = 0, d2 = 999;
+      APPS.forEach((_, i) => { const d = Math.abs(angDiff(ang, appAngle(i))); if (d < d2) { d2 = d; b2 = i; } });
+      newApp = b2;
+    }
+  }
+
+  if (newApp !== activeApp || newSub !== activeSub) buzz();
+  activeApp = newApp; activeSub = newSub;
+  appEls.forEach((el, i) => el.classList.toggle("active", i === activeApp));
+  placeApps(true);
+  showSubs(activeApp);
+  subEls.forEach((el, k) => el.classList.toggle("active", k === activeSub));
+
+  if (activeApp < 0) center.textContent = "Släpp = avbryt";
+  else if (activeSub < 0) center.innerHTML = `<b>${APPS[activeApp].name}</b><br><span style="opacity:.7">dra ut för genvägar</span>`;
+  else center.innerHTML = `${APPS[activeApp].name}<br><b>→ ${APPS[activeApp].subs[activeSub][0]}</b>`;
+}
+
+function localPos(e) { const r = phone.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+
+handle.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  dragging = true; activeApp = -1; activeSub = -1;
+  handle.classList.remove("pulse");
+  phone.classList.add("open", "used");
+  phone.setPointerCapture(e.pointerId);
+  placeApps(true);
+  center.textContent = "Dra mot en app";
+  buzz();
+});
+phone.addEventListener("pointermove", e => { if (dragging) update(...localPos(e)); });
+phone.addEventListener("pointerup", end);
+phone.addEventListener("pointercancel", end);
+
+function end() {
+  if (!dragging) return;
+  dragging = false;
+  let msg = null;
+  if (activeApp >= 0) msg = activeSub >= 0
+    ? `Öppnar ${APPS[activeApp].name} → ${APPS[activeApp].subs[activeSub][0]}`
+    : `Öppnar ${APPS[activeApp].name}`;
+  phone.classList.remove("open");
+  activeApp = -1; activeSub = -1;
+  showSubs(-1);
+  placeApps(false);
+  if (msg) { toast.textContent = msg; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 1600); }
+}
+placeApps(false);
+</script>
+</body>
+</html>
