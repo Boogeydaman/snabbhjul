@@ -28,6 +28,7 @@ class EditorActivity : Activity() {
         root.addView(list)
         root.addView(button("+ Lägg till app") { addApp() })
         root.addView(button("+ Lägg till grupp (bara genvägar)") { addGroup() })
+        root.addView(button("+ Lägg till Philips Hue-rum") { addHueRoom() })
         root.addView(button("Återställ standardhjulet") {
             confirm("Återställa hjulet?", "Dina ändringar försvinner.", "Återställ") {
                 items = Config.reset(this)
@@ -80,6 +81,20 @@ class EditorActivity : Activity() {
             items += ItemCfg(name, pkg, "", subs.toMutableList())
             save()
             open(items.lastIndex)
+        }
+    }
+
+    private fun addHueRoom() {
+        if (full()) return
+        hueEnsurePaired {
+            huePickRoom { id, name ->
+                val subs = Hue.ops
+                    .filter { it.op in Hue.roomDefaults || it.arg in Hue.roomDefaults }
+                    .map { Hue.shortcut(id, name, it) }
+                items += ItemCfg(name, "", "💡", subs.toMutableList())
+                save()
+                open(items.lastIndex)
+            }
         }
     }
 

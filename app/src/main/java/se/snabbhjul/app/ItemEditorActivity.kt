@@ -104,7 +104,8 @@ class ItemEditorActivity : Activity() {
         Presets.suggestFor(item.pkg).filter { it.id !in have }.forEach { p ->
             entries += "${p.emoji}   ${p.label}" to { addSc(p.toShortcut()) }
         }
-        entries += "📋   Fler färdiga genvägar…" to { pickPreset(have) }
+        entries += "📋   Fler färdiga genvägar…" to { pickCategory(have) }
+        entries += "💡   Philips Hue…" to { huePickShortcut { addSc(it) } }
         CustomKind.all.forEach { k -> entries += "${k.emoji}   ${k.title}…" to { customDialog(k) } }
         entries += "📱   Öppna en annan app…" to {
             AppPicker.show(this) { pkg, name -> addSc(ShortcutCfg(name, "📱", Act("app", pkg))) }
@@ -116,10 +117,19 @@ class ItemEditorActivity : Activity() {
             .show()
     }
 
-    private fun pickPreset(have: Set<String>) {
-        val list = Presets.all.filter { it.id !in have }
+    private fun pickCategory(have: Set<String>) {
+        val cats = Presets.categories
         AlertDialog.Builder(this)
             .setTitle("Färdiga genvägar")
+            .setItems(cats.toTypedArray()) { _, w -> pickPreset(cats[w], have) }
+            .setNegativeButton("Avbryt", null)
+            .show()
+    }
+
+    private fun pickPreset(cat: String, have: Set<String>) {
+        val list = Presets.all.filter { it.cat == cat && it.id !in have }
+        AlertDialog.Builder(this)
+            .setTitle(cat)
             .setItems(list.map { "${it.emoji}   ${it.label}" }.toTypedArray()) { _, w -> addSc(list[w].toShortcut()) }
             .setNegativeButton("Avbryt", null)
             .show()

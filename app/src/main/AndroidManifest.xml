@@ -3,6 +3,8 @@
 
     <!-- Fliken och hjulet ritas ovanpå andra appar -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Philips Hue styrs via bryggan i hemnätverket -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Håller fliken igång i bakgrunden -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -24,7 +26,8 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="Snabbhjul"
-        android:theme="@style/AppTheme">
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="true">
 
         <activity
             android:name=".MainActivity"

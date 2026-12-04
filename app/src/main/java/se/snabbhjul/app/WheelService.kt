@@ -126,7 +126,7 @@ class WheelService : Service() {
         if (s < 0 && item.isGroup) return // en grupp öppnar inget själv
         handle?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
         val ok = try {
-            if (s >= 0) Actions.run(this, item.shortcuts[s].act) else openPackage(item.pkg)
+            if (s >= 0) Actions.run(this, item.shortcuts[s].act, item.pkg) else openPackage(item.pkg)
         } catch (e: Exception) {
             false
         }
