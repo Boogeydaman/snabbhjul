@@ -15,9 +15,26 @@ android {
         versionName = "0.1"
     }
 
+    // Fast nyckel så att varje ny version kan installeras ovanpå den gamla.
+    // Det är en hobbynyckel som ligger öppet i repot; byt ut den innan appen
+    // läggs ut på Google Play.
+    signingConfigs {
+        create("snabbhjul") {
+            storeFile = file("signing.p12")
+            storeType = "pkcs12"
+            storePassword = "snabbhjul"
+            keyAlias = "snabbhjul"
+            keyPassword = "snabbhjul"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("snabbhjul")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("snabbhjul")
         }
     }
     compileOptions {
