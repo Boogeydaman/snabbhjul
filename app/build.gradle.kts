@@ -11,8 +11,8 @@ android {
         applicationId = "se.snabbhjul.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
 
     // Fast nyckel så att varje ny version kan installeras ovanpå den gamla.

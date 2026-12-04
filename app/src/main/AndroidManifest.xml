@@ -12,15 +12,12 @@
     <!-- Behövs för genvägarna "Nytt alarm" och "5 min" -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
 
-    <!-- Apparna hjulet öppnar direkt -->
+    <!-- Gör det möjligt att lista och öppna alla installerade appar -->
     <queries>
-        <package android:name="com.google.android.deskclock" />
-        <package android:name="com.sec.android.app.clockpackage" />
-        <package android:name="com.android.deskclock" />
-        <package android:name="com.google.android.apps.maps" />
-        <package android:name="com.google.android.calendar" />
-        <package android:name="com.samsung.android.calendar" />
-        <package android:name="com.google.android.apps.photos" />
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
     </queries>
 
     <application
@@ -37,6 +34,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".EditorActivity"
+            android:exported="false"
+            android:label="Redigera hjulet" />
+        <activity
+            android:name=".ItemEditorActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
 
         <service
             android:name=".WheelService"

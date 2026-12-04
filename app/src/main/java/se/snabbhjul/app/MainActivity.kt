@@ -55,12 +55,15 @@ class MainActivity : Activity() {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         })
         root.addView(button("2. Slå på snabbhjulet") { turnOn() })
+        root.addView(button("Redigera hjulet") {
+            startActivity(Intent(this, EditorActivity::class.java))
+        })
         root.addView(button("Stäng av") {
             prefs.edit().putBoolean("on", false).apply()
             WheelService.stop(this)
             refresh()
         })
-        setContentView(ScrollView(this).apply { addView(root) })
+        setContentView(ScrollView(this).apply { fitsSystemWindows = true; addView(root) })
 
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED

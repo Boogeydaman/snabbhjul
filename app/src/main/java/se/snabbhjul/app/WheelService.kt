@@ -9,6 +9,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -33,6 +34,8 @@ class WheelService : Service() {
     private lateinit var wm: WindowManager
     private var handle: HandleView? = null
     private var wheel: WheelView? = null
+    private var items: List<ItemCfg> = emptyList()
+    private val iconCache = HashMap<String, Bitmap?>()
     private val dp get() = resources.displayMetrics.density
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -90,6 +93,12 @@ class WheelService : Service() {
 
     private fun openWheel(h: View) {
         removeWheel()
+        items = Config.load(this)
+        if (items.isEmpty()) {
+            Toast.makeText(this, "Hjulet är tomt. Lägg till appar i Snabbhjul.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val icons = items.map { if (it.emoji.isEmpty() && it.pkg.isNotEmpty()) icon(it.pkg) else null }
         val loc = IntArray(2)
         h.getLocationOnScreen(loc)
         val m = resources.displayMetrics
@@ -99,7 +108,7 @@ class WheelService : Service() {
         val wanted = loc[1] + h.height / 2f + 230 * dp * k
         val cy = maxOf(reach, minOf(wanted, m.heightPixels - reach))
 
-        val w = WheelView(this, Wheel.apps, k)
+        val w = WheelView(this, items, icons, k)
         wm.addView(w, params(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, touchable = false))
         wheel = w
         w.start(cx, cy)
@@ -113,12 +122,28 @@ class WheelService : Service() {
         val s = w.activeSub
         removeWheel()
         if (a < 0) return
-        val app = Wheel.apps[a]
+        val item = items.getOrNull(a) ?: return
+        if (s < 0 && item.isGroup) return // en grupp öppnar inget själv
         handle?.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
-        try {
-            if (s >= 0) app.shortcuts[s].run(this) else app.open(this)
+        val ok = try {
+            if (s >= 0) Actions.run(this, item.shortcuts[s].act) else openPackage(item.pkg)
         } catch (e: Exception) {
-            Toast.makeText(this, "Kunde inte öppna: ${e.message}", Toast.LENGTH_SHORT).show()
+            false
+        }
+        if (!ok) Toast.makeText(this, "Hittade ingen app för det här", Toast.LENGTH_SHORT).show()
+    }
+
+    /** Appens ikon som bild, sparad så att hjulet öppnas snabbt nästa gång. */
+    private fun icon(pkg: String): Bitmap? = iconCache.getOrPut(pkg) {
+        try {
+            val d = packageManager.getApplicationIcon(pkg)
+            val size = (64 * dp).toInt()
+            Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+                d.setBounds(0, 0, size, size)
+                d.draw(Canvas(it))
+            }
+        } catch (e: Exception) {
+            null
         }
     }
 

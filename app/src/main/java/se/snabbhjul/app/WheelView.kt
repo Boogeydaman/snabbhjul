@@ -2,9 +2,11 @@ package se.snabbhjul.app
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -22,7 +24,12 @@ import kotlin.math.sin
  *
  * @param k skalfaktor så att hjulet får plats även på smala skärmar.
  */
-class WheelView(context: Context, private val apps: List<WheelApp>, k: Float) : View(context) {
+class WheelView(
+    context: Context,
+    private val apps: List<ItemCfg>,
+    private val icons: List<Bitmap?>,
+    k: Float,
+) : View(context) {
 
     private val dp = resources.displayMetrics.density
     private val r1 = 100 * dp * k          // radie till apparna
@@ -136,7 +143,7 @@ class WheelView(context: Context, private val apps: List<WheelApp>, k: Float) : 
                 val a = Math.toRadians(subAngle(subsFor, k, n).toDouble())
                 val x = cx + fromX + ((cos(a) * r2).toFloat() - fromX) * subT
                 val y = cy + fromY + ((sin(a) * r2).toFloat() - fromY) * subT
-                bubble(c, x, y, subR * (0.3f + 0.7f * subT), s.emoji, s.label,
+                bubble(c, x, y, subR * (0.3f + 0.7f * subT), s.emoji, s.label, null,
                     active = k == activeSub, sub = true, alpha = subT.coerceIn(0f, 1f))
             }
         }
@@ -147,7 +154,7 @@ class WheelView(context: Context, private val apps: List<WheelApp>, k: Float) : 
             val x = cx + (cos(a) * r1).toFloat() * openT
             val y = cy + (sin(a) * r1).toFloat() * openT
             val scale = (0.2f + 0.8f * openT) * (if (i == activeApp) 1.12f else 1f)
-            bubble(c, x, y, appR * scale, app.emoji, app.label,
+            bubble(c, x, y, appR * scale, app.emoji, app.label, icons.getOrNull(i),
                 active = i == activeApp, sub = false, alpha = o)
         }
 
@@ -172,6 +179,8 @@ class WheelView(context: Context, private val apps: List<WheelApp>, k: Float) : 
     }
 
     private val tmp = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val iconRect = RectF()
     /** Krymper texten om den inte får plats på [maxW] pixlar. */
     private fun fit(p: Paint, text: String, maxW: Float): Paint {
         tmp.set(p)
@@ -181,7 +190,7 @@ class WheelView(context: Context, private val apps: List<WheelApp>, k: Float) : 
     }
 
     private fun bubble(
-        c: Canvas, x: Float, y: Float, r: Float, emoji: String, label: String,
+        c: Canvas, x: Float, y: Float, r: Float, emoji: String, label: String, icon: Bitmap?,
         active: Boolean, sub: Boolean, alpha: Float,
     ) {
         val a = (alpha * 255).toInt().coerceIn(0, 255)
@@ -197,9 +206,16 @@ class WheelView(context: Context, private val apps: List<WheelApp>, k: Float) : 
         stroke.alpha = if (active) a else (a * 0.16f).toInt()
         c.drawCircle(x, y, r, stroke)
 
-        emojiPaint.textSize = r * 0.72f
-        emojiPaint.alpha = a
-        c.drawText(emoji, x, y + r * 0.12f, emojiPaint)
+        if (icon != null) {
+            val s = r * 0.9f
+            iconRect.set(x - s / 2, y - r * 0.64f, x + s / 2, y - r * 0.64f + s)
+            iconPaint.alpha = a
+            c.drawBitmap(icon, null, iconRect, iconPaint)
+        } else {
+            emojiPaint.textSize = r * 0.72f
+            emojiPaint.alpha = a
+            c.drawText(emoji.ifEmpty { "❔" }, x, y + r * 0.12f, emojiPaint)
+        }
 
         labelPaint.textSize = r * 0.31f
         labelPaint.alpha = a

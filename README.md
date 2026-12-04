@@ -3,7 +3,7 @@
 Android-app: en liten flik i vänsterkanten. Dra från den så öppnas ett hjul med appar.
 Dra vidare utåt för appens genvägar (t.ex. Klocka → Alarm). Släpp för att öppna.
 
-## Innehåll i hjulet
+## Standardhjulet
 
 | App | Genvägar |
 |---|---|
@@ -14,11 +14,13 @@ Dra vidare utåt för appens genvägar (t.ex. Klocka → Alarm). Släpp för att
 | Telefon | Knappsats, Senaste samtal, Kontakter, SMS |
 | Inställningar | Ficklampa av/på, Wi-Fi, Bluetooth, Ljud |
 
-Ändra innehållet i `app/src/main/java/se/snabbhjul/app/Wheel.kt`.
+Ändra innehållet direkt i appen under **Redigera hjulet**: välj vilka appar som ska ligga i hjulet, byt ordning och ikon, och lägg till färdiga eller egna genvägar (ring, SMS, navigera, sök i Maps, länk, annan app). Det går också att skapa grupper som bara samlar genvägar.
 
 ## Filer
 
-- `Wheel.kt`: vilka appar och genvägar som finns, och vad de gör
+- `Config.kt`: hur hjulets innehåll sparas, och standardhjulet
+- `Actions.kt`: alla färdiga genvägar och vad varje typ av genväg gör
+- `EditorActivity.kt`, `ItemEditorActivity.kt`, `Ui.kt`: redigeringsskärmarna
 - `WheelView.kt`: ritar hjulet och avgör vad fingret pekar på
 - `WheelService.kt`: fliken i kanten, som ligger ovanpå alla appar
 - `MainActivity.kt`: inställningsskärmen (tillstånd, på/av)
